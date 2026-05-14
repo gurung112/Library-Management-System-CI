@@ -10,21 +10,21 @@ class Auth extends CI_Controller {
 
     public function login() {
 
-        // If user is already logged in, redirect them away
+
         if ($this->session->userdata('user_id')) {
             $this->redirect_by_role();
             return;
         }
 
-        // If form was submitted (POST request)
+
         if ($this->input->post()) {
 
-            // Form validation rules
+
             $this->form_validation->set_rules('email', 'Email', 'required|valid_email');
             $this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
 
             if ($this->form_validation->run() === FALSE) {
-                // Validation failed - reload form with errors
+
                 $this->load->view('auth/login');
             } else {
                 // Validation passed - check credentials
@@ -34,7 +34,7 @@ class Auth extends CI_Controller {
                 $user = $this->User_model->get_user_by_email($email);
 
                 if ($user && password_verify($password, $user->password)) {
-                    // Password matches - set session data
+
                     $session_data = [
                         'user_id'   => $user->id,
                         'user_name' => $user->name,
@@ -44,18 +44,17 @@ class Auth extends CI_Controller {
                     ];
                     $this->session->set_userdata($session_data);
 
-                    // Redirect based on role
                     $this->redirect_by_role();
 
                 } else {
-                    // Wrong email or password
+
                     $this->session->set_flashdata('error', 'Invalid email or password.');
                     $this->load->view('auth/login');
                 }
             }
 
         } else {
-            // Just a GET request - show the login form
+
             $this->load->view('auth/login');
         }
     }

@@ -5,7 +5,7 @@ class Book_model extends CI_Model {
 
     private $table = 'books';
 
-    // Get all books with their category name (JOIN)
+
     public function get_all() {
         return $this->db
             ->select('books.*, categories.name as category_name')
@@ -16,7 +16,7 @@ class Book_model extends CI_Model {
             ->result();
     }
 
-    // Search books by title or author + optional category filter
+
     public function search($keyword = '', $category_id = '') {
         $this->db
             ->select('books.*, categories.name as category_name')
@@ -40,7 +40,6 @@ class Book_model extends CI_Model {
                         ->result();
     }
 
-    // Get one book by ID
     public function get_by_id($id) {
         return $this->db
             ->select('books.*, categories.name as category_name')
@@ -51,24 +50,24 @@ class Book_model extends CI_Model {
             ->row();
     }
 
-    // Insert new book
+
     public function insert($data) {
         return $this->db->insert($this->table, $data);
     }
 
-    // Update book
+
     public function update($id, $data) {
         return $this->db->where('id', $id)
                         ->update($this->table, $data);
     }
 
-    // Delete book
+
     public function delete($id) {
         return $this->db->where('id', $id)
                         ->delete($this->table);
     }
 
-    // Reduce available quantity by 1 (when issuing)
+
     public function decrease_quantity($id) {
         return $this->db->set('available_quantity', 'available_quantity - 1', FALSE)
                         ->where('id', $id)
@@ -76,7 +75,7 @@ class Book_model extends CI_Model {
                         ->update($this->table);
     }
 
-    // Increase available quantity by 1 (when returning)
+
     public function increase_quantity($id) {
         return $this->db->set('available_quantity', 'available_quantity + 1', FALSE)
                         ->where('id', $id)

@@ -6,7 +6,7 @@ class User extends CI_Controller {
     public function __construct() {
         parent::__construct();
 
-        // 🔒 Auth guard — must be logged in as 'user'
+
         if (!$this->session->userdata('logged_in') ||
              $this->session->userdata('user_role') !== 'user') {
             redirect('auth/login');
@@ -19,9 +19,7 @@ class User extends CI_Controller {
         $this->load->model('Request_model');
     }
 
-    // ═══════════════════════════════════════════
-    // DASHBOARD
-    // ═══════════════════════════════════════════
+
     public function dashboard() {
         $user_id = $this->session->userdata('user_id');
 
@@ -34,9 +32,6 @@ class User extends CI_Controller {
         $this->load->view('user/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // BROWSE BOOKS
-    // ═══════════════════════════════════════════
     public function browse_books() {
         $keyword     = $this->input->get('keyword', TRUE);
         $category_id = $this->input->get('category_id', TRUE);
@@ -55,9 +50,6 @@ class User extends CI_Controller {
         $this->load->view('user/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // MY BORROWED BOOKS
-    // ═══════════════════════════════════════════
     public function my_books() {
         $user_id = $this->session->userdata('user_id');
 
@@ -69,9 +61,7 @@ class User extends CI_Controller {
         $this->load->view('user/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // PROFILE
-    // ═══════════════════════════════════════════
+
     public function profile() {
         $user_id = $this->session->userdata('user_id');
         $user    = $this->User_model->get_by_id($user_id);
@@ -135,9 +125,6 @@ class User extends CI_Controller {
     }
 
 
-    // ═══════════════════════════════════════════
-    // REQUEST A BOOK
-    // ═══════════════════════════════════════════
     public function request_book($book_id = NULL) {
 
         if (!$book_id) {
@@ -147,31 +134,31 @@ class User extends CI_Controller {
         $user_id = $this->session->userdata('user_id');
         $book    = $this->Book_model->get_by_id($book_id);
 
-        // Book doesn't exist
+
         if (!$book) {
             $this->session->set_flashdata('error', 'Book not found.');
             redirect('user/browse_books');
         }
 
-        // Book not available
+
         if ($book->available_quantity < 1) {
             $this->session->set_flashdata('error', 'Sorry, this book is currently not available.');
             redirect('user/browse_books');
         }
 
-        // Already requested or currently issued
+
         if ($this->Request_model->already_requested($user_id, $book_id)) {
             $this->session->set_flashdata('error', 'You already have a pending or approved request for this book.');
             redirect('user/browse_books');
         }
 
-        // Check if user already has this book issued
+
         if ($this->Issue_model->already_issued($user_id, $book_id)) {
             $this->session->set_flashdata('error', 'You already have this book issued.');
             redirect('user/browse_books');
         }
 
-        // All checks passed — create the request
+
         $this->Request_model->create([
             'user_id'      => $user_id,
             'book_id'      => $book_id,
@@ -183,9 +170,7 @@ class User extends CI_Controller {
         redirect('user/my_requests');
     }
 
-    // ═══════════════════════════════════════════
-    // MY REQUESTS
-    // ═══════════════════════════════════════════
+
     public function my_requests() {
         $user_id = $this->session->userdata('user_id');
 
@@ -197,22 +182,20 @@ class User extends CI_Controller {
         $this->load->view('user/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // CANCEL REQUEST (by user)
-    // ═══════════════════════════════════════════
+
     public function cancel_request($id = NULL) {
         if (!$id) { redirect('user/my_requests'); }
 
         $user_id = $this->session->userdata('user_id');
         $request = $this->Request_model->get_by_id($id);
 
-        // Security: make sure this request belongs to this user
+
         if (!$request || $request->user_id != $user_id) {
             $this->session->set_flashdata('error', 'Request not found.');
             redirect('user/my_requests');
         }
 
-        // Can only cancel pending requests
+
         if ($request->status !== 'pending') {
             $this->session->set_flashdata('error', 'Only pending requests can be cancelled.');
             redirect('user/my_requests');

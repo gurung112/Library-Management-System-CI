@@ -19,9 +19,7 @@ class Admin extends CI_Controller {
         $this->load->model('Request_model');   
     }
 
-    // ═══════════════════════════════════════════
-    // DASHBOARD
-    // ═══════════════════════════════════════════
+
     public function dashboard() {
         $data['title']           = 'Dashboard';
         $data['total_books']     = $this->Dashboard_model->total_books();
@@ -35,9 +33,7 @@ class Admin extends CI_Controller {
         $this->load->view('admin/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // CATEGORIES
-    // ═══════════════════════════════════════════
+
     public function categories() {
         $data['title']      = 'Categories';
         $data['categories'] = $this->Category_model->get_all();
@@ -111,9 +107,7 @@ class Admin extends CI_Controller {
         redirect('admin/categories');
     }
 
-    // ═══════════════════════════════════════════
-    // BOOKS
-    // ═══════════════════════════════════════════
+
     public function books() {
         $keyword     = $this->input->get('keyword', TRUE);
         $category_id = $this->input->get('category_id', TRUE);
@@ -219,9 +213,7 @@ class Admin extends CI_Controller {
         redirect('admin/books');
     }
 
-    // ═══════════════════════════════════════════
-    // USER MANAGEMENT
-    // ═══════════════════════════════════════════
+
     public function users() {
         $data['title'] = 'Users';
         $data['users'] = $this->User_model->get_all_users();
@@ -245,9 +237,7 @@ class Admin extends CI_Controller {
         redirect('admin/users');
     }
 
-    // ═══════════════════════════════════════════
-    // ISSUE BOOK
-    // ═══════════════════════════════════════════
+
     public function issue_book() {
         $data['title'] = 'Issue Book';
         $data['users'] = $this->User_model->get_all_users();
@@ -302,9 +292,7 @@ class Admin extends CI_Controller {
         }
     }
 
-    // ═══════════════════════════════════════════
-    // ISSUED BOOKS LIST
-    // ═══════════════════════════════════════════
+
     public function issued_books() {
         $data['title']         = 'Issued Books';
         $data['issued_books']  = $this->Issue_model->get_all_issued();
@@ -314,9 +302,7 @@ class Admin extends CI_Controller {
         $this->load->view('admin/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // RETURN BOOK
-    // ═══════════════════════════════════════════
+
     public function return_book($id = NULL) {
         if (!$id) { redirect('admin/issued_books'); }
 
@@ -327,25 +313,23 @@ class Admin extends CI_Controller {
             redirect('admin/issued_books');
         }
 
-        // Only return if currently issued
+
         if ($record->status === 'returned') {
             $this->session->set_flashdata('error', 'This book has already been returned.');
             redirect('admin/issued_books');
         }
 
-        // Mark as returned
+
         $this->Issue_model->return_book($id);
 
-        // Increase available quantity back
+
         $this->Book_model->increase_quantity($record->book_id);
 
         $this->session->set_flashdata('success', 'Book returned successfully!');
         redirect('admin/issued_books');
     }
 
-    // ═══════════════════════════════════════════
-    // BOOK REQUESTS — LIST
-    // ═══════════════════════════════════════════
+
     public function book_requests() {
         $data['title']    = 'Book Requests';
         $data['requests'] = $this->Request_model->get_all();
@@ -355,9 +339,7 @@ class Admin extends CI_Controller {
         $this->load->view('admin/layout/footer');
     }
 
-    // ═══════════════════════════════════════════
-    // APPROVE REQUEST
-    // ═══════════════════════════════════════════
+
     public function approve_request($id = NULL) {
         if (!$id) { redirect('admin/book_requests'); }
 
@@ -373,19 +355,19 @@ class Admin extends CI_Controller {
             redirect('admin/book_requests');
         }
 
-        // Check availability again at approval time
+
         if ($request->available_quantity < 1) {
             $this->session->set_flashdata('error', 'Cannot approve — book is no longer available.');
             redirect('admin/book_requests');
         }
 
-        // Check if already issued to this user
+
         if ($this->Issue_model->already_issued($request->user_id, $request->book_id)) {
             $this->session->set_flashdata('error', 'This user already has this book issued.');
             redirect('admin/book_requests');
         }
 
-        // ── Approve: create issue record ──
+
         $this->Issue_model->issue_book([
             'book_id'    => $request->book_id,
             'user_id'    => $request->user_id,
@@ -394,19 +376,17 @@ class Admin extends CI_Controller {
             'status'     => 'issued'
         ]);
 
-        // Reduce available quantity
+
         $this->Book_model->decrease_quantity($request->book_id);
 
-        // Mark request as approved
+
         $this->Request_model->update_status($id, 'approved');
 
         $this->session->set_flashdata('success', 'Request approved! Book has been issued to the user.');
         redirect('admin/book_requests');
     }
 
-    // ═══════════════════════════════════════════
-    // REJECT REQUEST
-    // ═══════════════════════════════════════════
+
     public function reject_request($id = NULL) {
         if (!$id) { redirect('admin/book_requests'); }
 

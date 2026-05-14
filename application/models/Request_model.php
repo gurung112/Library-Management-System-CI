@@ -5,9 +5,7 @@ class Request_model extends CI_Model {
 
     private $table = 'book_requests';
 
-    // ─────────────────────────────────────────
-    // Get all requests (for admin)
-    // ─────────────────────────────────────────
+
     public function get_all() {
         return $this->db
             ->select('book_requests.*,
@@ -24,9 +22,7 @@ class Request_model extends CI_Model {
             ->result();
     }
 
-    // ─────────────────────────────────────────
-    // Get requests by user (for user panel)
-    // ─────────────────────────────────────────
+
     public function get_by_user($user_id) {
         return $this->db
             ->select('book_requests.*,
@@ -42,9 +38,7 @@ class Request_model extends CI_Model {
             ->result();
     }
 
-    // ─────────────────────────────────────────
-    // Get single request by ID
-    // ─────────────────────────────────────────
+
     public function get_by_id($id) {
         return $this->db
             ->select('book_requests.*,
@@ -60,10 +54,7 @@ class Request_model extends CI_Model {
             ->row();
     }
 
-    // ─────────────────────────────────────────
-    // Check if user already has pending/approved
-    // request for this book
-    // ─────────────────────────────────────────
+
     public function already_requested($user_id, $book_id) {
         return $this->db
             ->where('user_id', $user_id)
@@ -72,34 +63,25 @@ class Request_model extends CI_Model {
             ->count_all_results($this->table) > 0;
     }
 
-    // ─────────────────────────────────────────
-    // Create new request
-    // ─────────────────────────────────────────
+
     public function create($data) {
         return $this->db->insert($this->table, $data);
     }
 
-    // ─────────────────────────────────────────
-    // Update request status
-    // ─────────────────────────────────────────
+
     public function update_status($id, $status) {
         return $this->db
             ->where('id', $id)
             ->update($this->table, ['status' => $status]);
     }
 
-    // ─────────────────────────────────────────
-    // Count pending requests (for admin badge)
-    // ─────────────────────────────────────────
+
     public function count_pending() {
         return $this->db
             ->where('status', 'pending')
             ->count_all_results($this->table);
     }
 
-    // ─────────────────────────────────────────
-    // Delete a request
-    // ─────────────────────────────────────────
     public function delete($id) {
         return $this->db
             ->where('id', $id)
